@@ -1,0 +1,2372 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        }
+      },
+      "type": "object"
+    },
+    "crawlretrieval.crawlFailureDoc": {
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "invalid_url",
+            "unsupported_content_type",
+            "blocked",
+            "not_found",
+            "rate_limited",
+            "timeout",
+            "upstream_error",
+            "internal_error",
+            "out_of_scope",
+            "robots_disallowed",
+            "duplicate",
+            "limit_reached",
+            "unsupported_filter",
+            "unknown_source",
+            "idempotency_conflict",
+            "invalid_cursor",
+            "result_expired",
+            "full_text_unavailable",
+            "budget_exhausted"
+          ],
+          "type": "string"
+        },
+        "retry_after_seconds": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "crawlretrieval.crawlFetchDoc": {
+      "properties": {
+        "max_age": {
+          "maximum": 604800000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "only_main_content": {
+          "type": "boolean"
+        },
+        "render": {
+          "default": "http",
+          "enum": [
+            "auto",
+            "http"
+          ],
+          "type": "string"
+        },
+        "wait_for": {
+          "maximum": 0,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "crawlretrieval.crawlJobStatusDoc": {
+      "properties": {
+        "cancel_requested": {
+          "type": "boolean"
+        },
+        "completion_reason": {
+          "enum": [
+            "frontier_exhausted",
+            "completed",
+            "page_limit",
+            "round_limit",
+            "deadline",
+            "budget",
+            "cancelled",
+            "upstream_failure",
+            "internal_failure"
+          ],
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "deadline_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "error": {
+          "$ref": "#/definitions/crawlretrieval.crawlFailureDoc"
+        },
+        "expires_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "job_id": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "crawl"
+          ],
+          "type": "string"
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "progress": {
+          "$ref": "#/definitions/retrievaltypes.JobProgress"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "cancelling",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ],
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/definitions/retrievaltypes.Usage"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/definitions/crawlretrieval.crawlWarningDoc"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "crawlretrieval.crawlJobSubmissionDoc": {
+      "properties": {
+        "deadline_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "job_id": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "replayed": {
+          "type": "boolean"
+        },
+        "results_url": {
+          "format": "uri",
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "cancelling",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ],
+          "type": "string"
+        },
+        "status_url": {
+          "format": "uri",
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "crawlretrieval.crawlLimitsDoc": {
+      "properties": {
+        "max_browser_renders": {
+          "default": 0,
+          "maximum": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_credits": {
+          "maximum": 10000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_depth": {
+          "default": 2,
+          "maximum": 10,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_pages": {
+          "default": 100,
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_total_bytes": {
+          "default": 20971520,
+          "maximum": 104857600,
+          "minimum": 1024,
+          "type": "integer"
+        },
+        "timeout_seconds": {
+          "default": 300,
+          "maximum": 1800,
+          "minimum": 30,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_credits"
+      ],
+      "type": "object"
+    },
+    "crawlretrieval.crawlOutcomeDoc": {
+      "properties": {
+        "depth": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "document": {
+          "$ref": "#/definitions/retrievaltypes.Document"
+        },
+        "failure": {
+          "$ref": "#/definitions/crawlretrieval.crawlFailureDoc"
+        },
+        "outcome": {
+          "enum": [
+            "succeeded",
+            "failed",
+            "skipped"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "crawlretrieval.crawlRequestDoc": {
+      "properties": {
+        "fetch": {
+          "$ref": "#/definitions/crawlretrieval.crawlFetchDoc"
+        },
+        "idempotency_key": {
+          "maxLength": 128,
+          "minLength": 16,
+          "type": "string"
+        },
+        "limits": {
+          "$ref": "#/definitions/crawlretrieval.crawlLimitsDoc"
+        },
+        "scope": {
+          "$ref": "#/definitions/crawlretrieval.crawlScopeDoc"
+        },
+        "sitemap": {
+          "default": "include",
+          "enum": [
+            "include",
+            "only",
+            "skip"
+          ],
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "limits",
+        "url"
+      ],
+      "type": "object"
+    },
+    "crawlretrieval.crawlResultsDoc": {
+      "properties": {
+        "expires_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/crawlretrieval.crawlOutcomeDoc"
+          },
+          "type": "array"
+        },
+        "job_id": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "next_cursor": {
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "progress": {
+          "$ref": "#/definitions/retrievaltypes.JobProgress"
+        },
+        "snapshot_sequence": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "cancelling",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ],
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/definitions/retrievaltypes.Usage"
+        }
+      },
+      "type": "object"
+    },
+    "crawlretrieval.crawlResultsEnvelope": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/crawlretrieval.crawlResultsDoc"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "crawlretrieval.crawlScopeDoc": {
+      "properties": {
+        "exclude_paths": {
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "include_paths": {
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "include_subdomains": {
+          "type": "boolean"
+        },
+        "query_policy": {
+          "default": "preserve",
+          "enum": [
+            "preserve",
+            "drop_tracking"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "crawlretrieval.crawlStatusEnvelope": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/crawlretrieval.crawlJobStatusDoc"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "crawlretrieval.crawlSubmissionEnvelope": {
+      "properties": {
+        "code": {
+          "example": 202,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/crawlretrieval.crawlJobSubmissionDoc"
+        },
+        "msg": {
+          "example": "Accepted",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "crawlretrieval.crawlWarningDoc": {
+      "properties": {
+        "code": {
+          "enum": [
+            "source_failed",
+            "source_not_indexed",
+            "discovery_truncated",
+            "ranking_window_limit",
+            "imprecise_date_excluded",
+            "content_unavailable",
+            "cached_source_stale"
+          ],
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "retrievalplatform.CapabilitiesResponse": {
+      "properties": {
+        "available_operations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "billing_bypassed": {
+          "type": "boolean"
+        },
+        "contract_version": {
+          "type": "string"
+        },
+        "crawl_available": {
+          "type": "boolean"
+        },
+        "crawl_max_pages": {
+          "type": "integer"
+        },
+        "map_max_urls": {
+          "type": "integer"
+        },
+        "max_active_jobs": {
+          "type": "integer"
+        },
+        "max_job_credits": {
+          "type": "integer"
+        },
+        "model_rates": {
+          "additionalProperties": {
+            "$ref": "#/definitions/retrievalpricing.ModelRates"
+          },
+          "type": "object"
+        },
+        "pricing": {
+          "$ref": "#/definitions/retrievalplatform.UnitPrices"
+        },
+        "query_policies": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "render_modes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "research_available": {
+          "type": "boolean"
+        },
+        "search_max_results": {
+          "type": "integer"
+        },
+        "sitemap_modes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "retrievalplatform.MapRequest": {
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "max_urls": {
+          "type": "integer"
+        },
+        "page_size": {
+          "type": "integer"
+        },
+        "scope": {
+          "$ref": "#/definitions/retrievaltypes.URLScope"
+        },
+        "sitemap": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "retrievalplatform.MapResponse": {
+      "properties": {
+        "coverage": {
+          "type": "string"
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/webretrieval.DiscoveredURL"
+          },
+          "type": "array"
+        },
+        "next_cursor": {
+          "type": "string"
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "usage": {
+          "$ref": "#/definitions/retrievaltypes.Usage"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/definitions/retrievaltypes.Warning"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "retrievalplatform.UnitPrices": {
+      "properties": {
+        "browser_document_credits": {
+          "type": "integer"
+        },
+        "cached_read_credits": {
+          "type": "integer"
+        },
+        "citation_seed_credits": {
+          "type": "integer"
+        },
+        "control_request_credits": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "http_document_credits": {
+          "type": "integer"
+        },
+        "job_submission_credits": {
+          "type": "integer"
+        },
+        "map_base_credits": {
+          "type": "integer"
+        },
+        "map_resource_credits": {
+          "type": "integer"
+        },
+        "paper_full_text_credits": {
+          "type": "integer"
+        },
+        "paper_metadata_credits": {
+          "type": "integer"
+        },
+        "paper_search_query_credits": {
+          "type": "integer"
+        },
+        "search_request_credits": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "retrievalplatform.WebSearchRequest": {
+      "properties": {
+        "country": {
+          "description": "Country is the result country; defaults to us.",
+          "enum": [
+            "all",
+            "ar",
+            "at",
+            "au",
+            "be",
+            "br",
+            "ca",
+            "ch",
+            "cl",
+            "cn",
+            "de",
+            "dk",
+            "es",
+            "fi",
+            "fr",
+            "gb",
+            "gr",
+            "hk",
+            "id",
+            "in",
+            "it",
+            "jp",
+            "kr",
+            "mx",
+            "my",
+            "nl",
+            "no",
+            "nz",
+            "ph",
+            "pl",
+            "pt",
+            "ru",
+            "sa",
+            "se",
+            "sg",
+            "tr",
+            "tw",
+            "us",
+            "za"
+          ],
+          "example": "us",
+          "type": "string"
+        },
+        "exclude_domains": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "include_domains": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "language": {
+          "description": "Language is the result language; defaults to en-us.",
+          "enum": [
+            "de-de",
+            "en-ca",
+            "en-gb",
+            "en-in",
+            "en-us",
+            "fi-fi",
+            "fr-ca",
+            "fr-fr",
+            "ja-jp",
+            "pt-br",
+            "sq-al",
+            "sw-ke",
+            "zh-tw"
+          ],
+          "example": "en-us",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Limit is the number of results to return, 1 to 50 (default 10). Up to 3 result pages are read to reach it, at 3 credits per page read.",
+          "type": "integer"
+        },
+        "max_credits": {
+          "type": "integer"
+        },
+        "q": {
+          "type": "string"
+        },
+        "scrape": {
+          "$ref": "#/definitions/retrievaltypes.FetchOptions"
+        },
+        "scrape_limit": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "q"
+      ],
+      "type": "object"
+    },
+    "retrievalplatform.WebSearchResponse": {
+      "properties": {
+        "coverage": {
+          "items": {
+            "$ref": "#/definitions/retrievaltypes.SourceCoverage"
+          },
+          "type": "array"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/webretrieval.WebSearchHit"
+          },
+          "type": "array"
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "usage": {
+          "$ref": "#/definitions/retrievaltypes.Usage"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/definitions/retrievaltypes.Warning"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "retrievalpricing.ModelRates": {
+      "properties": {
+        "cached_input_credits_per_million": {
+          "type": "integer"
+        },
+        "input_credits_per_million": {
+          "type": "integer"
+        },
+        "output_credits_per_million": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.CoverageStatus": {
+      "enum": [
+        "ok",
+        "failed",
+        "not_indexed",
+        "unsupported"
+      ],
+      "type": "string",
+      "x-enum-varnames": [
+        "CoverageOK",
+        "CoverageFailed",
+        "CoverageNotIndexed",
+        "CoverageUnsupported"
+      ]
+    },
+    "retrievaltypes.Document": {
+      "properties": {
+        "content_sha256": {
+          "type": "string"
+        },
+        "content_type": {
+          "type": "string"
+        },
+        "document_id": {
+          "type": "string"
+        },
+        "fetched_at": {
+          "type": "string"
+        },
+        "final_url": {
+          "type": "string"
+        },
+        "links": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "markdown": {
+          "type": "string"
+        },
+        "metadata": {
+          "$ref": "#/definitions/retrievaltypes.DocumentMetadata"
+        },
+        "passages": {
+          "items": {
+            "$ref": "#/definitions/retrievaltypes.Passage"
+          },
+          "type": "array"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.DocumentMetadata": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "modified_at": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.Failure": {
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "reason": {
+          "$ref": "#/definitions/retrievaltypes.FailureReason"
+        },
+        "retry_after_seconds": {
+          "type": "integer"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.FailureReason": {
+      "enum": [
+        "invalid_url",
+        "unsupported_content_type",
+        "blocked",
+        "not_found",
+        "rate_limited",
+        "timeout",
+        "upstream_error",
+        "internal_error",
+        "out_of_scope",
+        "robots_disallowed",
+        "duplicate",
+        "limit_reached",
+        "unsupported_filter",
+        "unknown_source",
+        "idempotency_conflict",
+        "invalid_cursor",
+        "result_expired",
+        "full_text_unavailable",
+        "budget_exhausted"
+      ],
+      "type": "string",
+      "x-enum-varnames": [
+        "FailureInvalidURL",
+        "FailureUnsupportedContentType",
+        "FailureBlocked",
+        "FailureNotFound",
+        "FailureRateLimited",
+        "FailureTimeout",
+        "FailureUpstreamError",
+        "FailureInternalError",
+        "FailureOutOfScope",
+        "FailureRobotsDisallowed",
+        "FailureDuplicate",
+        "FailureLimitReached",
+        "FailureUnsupportedFilter",
+        "FailureUnknownSource",
+        "FailureIdempotencyConflict",
+        "FailureInvalidCursor",
+        "FailureResultExpired",
+        "FailureFullTextUnavailable",
+        "FailureBudgetExhausted"
+      ]
+    },
+    "retrievaltypes.FetchOptions": {
+      "properties": {
+        "max_age": {
+          "type": "integer"
+        },
+        "only_main_content": {
+          "type": "boolean"
+        },
+        "render": {
+          "$ref": "#/definitions/retrievaltypes.RenderMode"
+        },
+        "wait_for": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.JobProgress": {
+      "properties": {
+        "admitted": {
+          "type": "integer"
+        },
+        "discovered": {
+          "type": "integer"
+        },
+        "discovery_excluded": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "in_flight": {
+          "type": "integer"
+        },
+        "queued": {
+          "type": "integer"
+        },
+        "skipped": {
+          "type": "integer"
+        },
+        "succeeded": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.Passage": {
+      "properties": {
+        "locator": {
+          "$ref": "#/definitions/retrievaltypes.PassageLocator"
+        },
+        "passage_id": {
+          "type": "string"
+        },
+        "score": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.PassageLocator": {
+      "properties": {
+        "anchor": {
+          "type": "string"
+        },
+        "end_byte": {
+          "type": "integer"
+        },
+        "end_line": {
+          "type": "integer"
+        },
+        "heading": {
+          "type": "string"
+        },
+        "page": {
+          "type": "integer"
+        },
+        "start_byte": {
+          "type": "integer"
+        },
+        "start_line": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.QueryPolicy": {
+      "enum": [
+        "preserve",
+        "drop_tracking"
+      ],
+      "type": "string",
+      "x-enum-varnames": [
+        "QueryPreserve",
+        "QueryDropTracking"
+      ]
+    },
+    "retrievaltypes.RenderMode": {
+      "enum": [
+        "auto",
+        "http",
+        "browser"
+      ],
+      "type": "string",
+      "x-enum-varnames": [
+        "RenderAuto",
+        "RenderHTTP",
+        "RenderBrowser"
+      ]
+    },
+    "retrievaltypes.SourceCoverage": {
+      "properties": {
+        "corpus_revision": {
+          "type": "string"
+        },
+        "failure": {
+          "$ref": "#/definitions/retrievaltypes.Failure"
+        },
+        "indexed_at": {
+          "type": "string"
+        },
+        "retrieved_at": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/retrievaltypes.CoverageStatus"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.URLScope": {
+      "properties": {
+        "exclude_paths": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "include_paths": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "include_subdomains": {
+          "type": "boolean"
+        },
+        "query_policy": {
+          "$ref": "#/definitions/retrievaltypes.QueryPolicy"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.Usage": {
+      "properties": {
+        "browser_renders": {
+          "type": "integer"
+        },
+        "credits_charged": {
+          "type": "integer"
+        },
+        "credits_released": {
+          "type": "integer"
+        },
+        "credits_reserved": {
+          "type": "integer"
+        },
+        "fetch_attempts": {
+          "type": "integer"
+        },
+        "fetched_urls": {
+          "type": "integer"
+        },
+        "input_tokens": {
+          "type": "integer"
+        },
+        "output_tokens": {
+          "type": "integer"
+        },
+        "search_requests": {
+          "type": "integer"
+        },
+        "settlement_pending": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.Warning": {
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/retrievaltypes.WarningCode"
+        },
+        "message": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "retrievaltypes.WarningCode": {
+      "enum": [
+        "source_failed",
+        "source_not_indexed",
+        "discovery_truncated",
+        "ranking_window_limit",
+        "imprecise_date_excluded",
+        "content_unavailable",
+        "cached_source_stale"
+      ],
+      "type": "string",
+      "x-enum-varnames": [
+        "WarningSourceFailed",
+        "WarningSourceNotIndexed",
+        "WarningDiscoveryTruncated",
+        "WarningRankingWindowLimit",
+        "WarningImpreciseDateExcluded",
+        "WarningContentUnavailable",
+        "WarningCachedSourceStale"
+      ]
+    },
+    "techstack.Technology": {
+      "properties": {
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "confidence": {
+          "description": "high | medium | low",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "Evidence is a short, human-readable hint of what matched (e.g. a script\nhost or a <meta generator> value) — not the full markup.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "techstack.UnmatchedEvidence": {
+      "properties": {
+        "domains": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "generator": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "web.ScrapeInfo": {
+      "properties": {
+        "backend": {
+          "description": "headless backend that rendered, when method=browser",
+          "type": "string"
+        },
+        "cache_state": {
+          "description": "\"hit\" | \"miss\" — whether this response came from the cache",
+          "type": "string"
+        },
+        "cached_at": {
+          "description": "RFC3339 time the served copy was fetched (cache hits only)",
+          "type": "string"
+        },
+        "escalated": {
+          "description": "true when the fetch escalated from HTTP to a headless browser",
+          "type": "boolean"
+        },
+        "method": {
+          "description": "\"http\" | \"browser\"",
+          "type": "string"
+        },
+        "render_failed": {
+          "description": "RenderFailed is true when a browser render was requested (render=browser or a\npinned backend) but no backend produced a page, so the content is the\nHTTP-tier fallback. Such a page ran no JavaScript and is billed at the\nHTTP-tier price.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "web.ScrapeLink": {
+      "properties": {
+        "href": {
+          "type": "string"
+        },
+        "rel": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "web.ScrapeMetadata": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "canonical_url": {
+          "type": "string"
+        },
+        "content_type": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "final_url": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "modified_at": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "site_name": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "status_code": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "web.ScrapeOption": {
+      "properties": {
+        "backend": {
+          "example": "",
+          "type": "string"
+        },
+        "dedicated": {
+          "type": "boolean"
+        },
+        "formats": {
+          "example": [
+            "markdown"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max_age": {
+          "example": 604800000,
+          "type": "integer"
+        },
+        "only_main_content": {
+          "type": "boolean"
+        },
+        "proxy": {
+          "example": "",
+          "type": "string"
+        },
+        "render": {
+          "enum": [
+            "auto",
+            "http",
+            "browser",
+            "unblocker"
+          ],
+          "example": "auto",
+          "type": "string"
+        },
+        "store_in_cache": {
+          "type": "boolean"
+        },
+        "url": {
+          "example": "https://example.com",
+          "type": "string"
+        },
+        "wait_for": {
+          "example": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "type": "object"
+    },
+    "web.ScrapeResult": {
+      "properties": {
+        "html": {
+          "type": "string"
+        },
+        "link_details": {
+          "items": {
+            "$ref": "#/definitions/web.ScrapeLink"
+          },
+          "type": "array"
+        },
+        "links": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "markdown": {
+          "type": "string"
+        },
+        "metadata": {
+          "$ref": "#/definitions/web.ScrapeMetadata"
+        },
+        "raw_html": {
+          "type": "string"
+        },
+        "scrape": {
+          "$ref": "#/definitions/web.ScrapeInfo"
+        }
+      },
+      "type": "object"
+    },
+    "web.TechStackOption": {
+      "properties": {
+        "render": {
+          "enum": [
+            "browser",
+            "auto",
+            "http"
+          ],
+          "example": "browser",
+          "type": "string"
+        },
+        "url": {
+          "example": "https://www.example.com",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "type": "object"
+    },
+    "web.TechStackResult": {
+      "properties": {
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "detector_version": {
+          "type": "string"
+        },
+        "failure_reason": {
+          "type": "string"
+        },
+        "final_url": {
+          "type": "string"
+        },
+        "is_infrastructure": {
+          "description": "IsInfrastructure is true when the URL's host looks like backend\ninfrastructure (a CDN, DNS, or cloud-vendor hostname) rather than a\nreal, human-navigable website.",
+          "type": "boolean"
+        },
+        "reachable": {
+          "type": "boolean"
+        },
+        "technologies": {
+          "items": {
+            "$ref": "#/definitions/techstack.Technology"
+          },
+          "type": "array"
+        },
+        "unmatched_evidence": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/techstack.UnmatchedEvidence"
+            }
+          ],
+          "description": "UnmatchedEvidence is the third-party script/stylesheet host domains and\n<meta generator> value seen on the page that don't match any current\nsignature — useful for spotting a vendor worth requesting coverage for."
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "web.billingRejectionDoc": {
+      "properties": {
+        "credit_cost": {
+          "description": "credit_cost is what the rejected request would have cost. Credit rejections only.",
+          "example": 1,
+          "type": "integer"
+        },
+        "credits_included": {
+          "description": "credits_included is the plan's credit allowance for the period. Credit rejections only.",
+          "example": 2000,
+          "type": "integer"
+        },
+        "credits_remaining": {
+          "description": "credits_remaining is what is left this period. Credit rejections only.",
+          "example": 0,
+          "type": "integer"
+        },
+        "credits_used": {
+          "description": "credits_used is credits spent so far this period. Credit rejections only.",
+          "example": 2000,
+          "type": "integer"
+        },
+        "daily_credit_limit": {
+          "description": "daily_credit_limit is the plan's daily cap; 0 means no daily cap. Credit rejections only.",
+          "example": 500,
+          "type": "integer"
+        },
+        "daily_credits_remaining": {
+          "description": "daily_credits_remaining is what is left today (UTC). Credit rejections only.",
+          "example": 0,
+          "type": "integer"
+        },
+        "daily_credits_used": {
+          "description": "daily_credits_used is credits spent so far today (UTC). Credit rejections only.",
+          "example": 500,
+          "type": "integer"
+        },
+        "message": {
+          "description": "message is a human-readable explanation of the rejection.",
+          "example": "Your Free plan's 2000 monthly credits are used up. They reset at 2026-08-02T00:00:00Z.",
+          "type": "string"
+        },
+        "payment_url": {
+          "description": "payment_url is where to pay the failed invoice or update the payment\nmethod. payment_past_due only.",
+          "example": "https://invoice.stripe.com/i/acct_example/inv_example",
+          "type": "string"
+        },
+        "plan": {
+          "description": "plan is the caller's current plan.",
+          "example": "Free",
+          "type": "string"
+        },
+        "rate_limit_per_minute": {
+          "description": "rate_limit_per_minute is the plan's request rate. rate_limited only.",
+          "example": 5,
+          "type": "integer"
+        },
+        "reason": {
+          "description": "reason identifies the limit that was hit.",
+          "enum": [
+            "insufficient_credits",
+            "daily_credit_limit",
+            "payment_past_due",
+            "rate_limited",
+            "ip_rate_limited"
+          ],
+          "example": "insufficient_credits",
+          "type": "string"
+        },
+        "reset_scope": {
+          "description": "reset_scope names the window that clears this rejection.",
+          "enum": [
+            "daily",
+            "monthly",
+            "minute",
+            "ip_window",
+            "payment"
+          ],
+          "example": "monthly",
+          "type": "string"
+        },
+        "resets_at": {
+          "description": "resets_at is when that window next rolls over, so the caller knows when\nrequests will succeed again without any action. Omitted only for an\ninsufficient_credits rejection whose billing period is not on record (a\nstate that predates period tracking).",
+          "example": "2026-08-02T00:00:00Z",
+          "type": "string"
+        },
+        "retry_after_seconds": {
+          "description": "retry_after_seconds is how long to wait before retrying, rounded up to the\nnext whole second. Matches the Retry-After response header. Present on every\nreason whenever resets_at is present — this is not rate_limited-only.",
+          "example": 12,
+          "type": "integer"
+        },
+        "suggested_plan": {
+          "description": "suggested_plan is the cheapest plan that would cover the caller's observed\nusage. Omitted when no higher plan applies, and always omitted for\nip_rate_limited (upgrading plan does not clear an IP-sharing block).",
+          "example": "Starter",
+          "type": "string"
+        },
+        "upgrade_url": {
+          "description": "upgrade_url is where to change plan.",
+          "example": "https://crawlora.net/pricing",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "web.billingRejectionResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 402,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/web.billingRejectionDoc"
+        },
+        "msg": {
+          "example": "Payment Required",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "web.scrapeResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/web.ScrapeResult"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "web.techStackResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/web.TechStackResult"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "webretrieval.DiscoveredURL": {
+      "properties": {
+        "discovered_via": {
+          "type": "string"
+        },
+        "last_modified": {
+          "type": "string"
+        },
+        "observed_at": {
+          "type": "string"
+        },
+        "parent_url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "webretrieval.WebSearchHit": {
+      "properties": {
+        "document": {
+          "$ref": "#/definitions/retrievaltypes.Document"
+        },
+        "fetch_failure": {
+          "$ref": "#/definitions/retrievaltypes.Failure"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "rank": {
+          "type": "integer"
+        },
+        "retrieved_at": {
+          "type": "string"
+        },
+        "snippet": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/web/capabilities": {
+      "get": {
+        "description": "Returns the account's effective web retrieval limits and options: `available_operations`, `crawl_available`, `research_available`, `search_max_results`, `map_max_urls`, `crawl_max_pages`, `max_active_jobs`, and the accepted `render_modes`, `sitemap_modes` and `query_policies`. The operations list is empty while retrieval setup is incomplete.",
+        "operationId": "web-capabilities",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/app.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/retrievalplatform.CapabilitiesResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get web retrieval capabilities and limits",
+        "tags": [
+          "web"
+        ]
+      }
+    },
+    "/web/crawl": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Accepts an owner-scoped durable crawl job. `max_credits` is required; the accepted request and active reader/source revisions are frozen for idempotent replay. A repeated matching idempotency key returns the original job without preparing another reservation.",
+        "operationId": "web-crawl",
+        "parameters": [
+          {
+            "description": "Bounded crawl request",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/crawlretrieval.crawlRequestDoc"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "202": {
+            "description": "Durable crawl job accepted",
+            "headers": {
+              "Location": {
+                "description": "Configured public status URL",
+                "type": "string"
+              },
+              "Retry-After": {
+                "description": "Suggested poll interval in seconds",
+                "type": "integer"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/crawlretrieval.crawlSubmissionEnvelope"
+            }
+          },
+          "400": {
+            "description": "Invalid request or idempotency conflict",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "402": {
+            "description": "Insufficient credits or daily budget",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate or active job quota exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal configuration or storage error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Required backend or source profile unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Submit a bounded resumable web crawl",
+        "tags": [
+          "web"
+        ]
+      }
+    },
+    "/web/crawl/{job_id}": {
+      "get": {
+        "description": "Returns status for a crawl job owned by the authenticated principal. This control call does not reserve or settle credits.",
+        "operationId": "web-crawl-status",
+        "parameters": [
+          {
+            "description": "Owned crawl job ID",
+            "in": "path",
+            "maxLength": 128,
+            "name": "job_id",
+            "required": true,
+            "type": "string",
+            "x-example": "job-123"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Crawl job status",
+            "schema": {
+              "$ref": "#/definitions/crawlretrieval.crawlStatusEnvelope"
+            }
+          },
+          "400": {
+            "description": "Invalid job ID",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Unknown, unowned, or non-crawl job",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal accounting or storage error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Required backend unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Read crawl job status and cumulative accounting",
+        "tags": [
+          "web"
+        ]
+      }
+    },
+    "/web/crawl/{job_id}/cancel": {
+      "post": {
+        "description": "Requests cancellation of an owned crawl job. This control call does not reserve, charge, or settle credits; retained successful work is reconciled by the job settlement worker.",
+        "operationId": "web-crawl-cancel",
+        "parameters": [
+          {
+            "description": "Owned crawl job ID",
+            "in": "path",
+            "maxLength": 128,
+            "name": "job_id",
+            "required": true,
+            "type": "string",
+            "x-example": "job-123"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current crawl status",
+            "schema": {
+              "$ref": "#/definitions/crawlretrieval.crawlStatusEnvelope"
+            }
+          },
+          "400": {
+            "description": "Invalid job ID or query parameter",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Unknown, unowned, or non-crawl job",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "410": {
+            "description": "Expired retained crawl data",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal accounting or storage error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Required backend unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Request cooperative crawl cancellation",
+        "tags": [
+          "web"
+        ]
+      }
+    },
+    "/web/crawl/{job_id}/results": {
+      "get": {
+        "description": "Reads committed outcomes in stable publication order. While running, `has_more=false` only means the job is currently drained; poll again with `next_cursor` to observe later outcomes. Each response is bounded to 1 MiB.",
+        "operationId": "web-crawl-results",
+        "parameters": [
+          {
+            "description": "Owned crawl job ID",
+            "in": "path",
+            "maxLength": 128,
+            "name": "job_id",
+            "required": true,
+            "type": "string",
+            "x-example": "job-123"
+          },
+          {
+            "description": "Opaque owner-bound cursor",
+            "in": "query",
+            "maxLength": 2048,
+            "name": "cursor",
+            "type": "string"
+          },
+          {
+            "default": 50,
+            "description": "Outcomes per page",
+            "in": "query",
+            "maximum": 100,
+            "minimum": 1,
+            "name": "limit",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Committed crawl outcomes",
+            "schema": {
+              "$ref": "#/definitions/crawlretrieval.crawlResultsEnvelope"
+            }
+          },
+          "400": {
+            "description": "Invalid job ID, cursor, limit, or query parameter",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Unknown, unowned, or non-crawl job",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "410": {
+            "description": "Expired cursor or retained result",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal storage error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Required backend unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Read committed crawl outcomes",
+        "tags": [
+          "web"
+        ]
+      }
+    },
+    "/web/map": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Maps a public site into a bounded, approximate URL list from its sitemaps and the seed page's links. The first request needs `url`; options are `scope`, `sitemap` (`include`, `only`, `skip`), `max_urls` (1 to 5000, default 1000) and `page_size` (1 to 500, default 100). Continue with `cursor`, optionally with `page_size`; the first page's snapshot lasts 30 minutes.",
+        "operationId": "web-map",
+        "parameters": [
+          {
+            "description": "Map request",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/retrievalplatform.MapRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/app.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/retrievalplatform.MapResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Map a public site",
+        "tags": [
+          "web"
+        ]
+      }
+    },
+    "/web/scrape": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Fetches a single public URL and returns clean content in the requested formats (markdown, html, raw_html, links, metadata). The request body IS the ScrapeOption object itself — e.g. {\"url\": \"https://example.com\"} — do not wrap it in an extra key. With render=auto the request starts as a fast HTTP fetch and escalates to a real browser when the page is blocked or rendered with JavaScript. only_main_content (default true) strips navigation, headers, footers and other boilerplate before conversion. Only public pages are supported; respect each site's terms of use and robots directives. A handful of popular sites (Amazon, Reddit, Yelp, LinkedIn, and others) already have a dedicated, more reliable endpoint elsewhere in this API — a failed scrape against one of them names it. A Reddit URL that maps onto a dedicated Reddit endpoint (listings, search, comment threads, user and domain pages) is answered by that endpoint instead, and its response is returned as-is in data with an X-Routed-To header; send dedicated=false to always get the scraped page.",
+        "operationId": "web-scrape",
+        "parameters": [
+          {
+            "description": "Scrape options",
+            "in": "body",
+            "name": "scrapeOption",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/web.ScrapeOption"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/web.scrapeResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "402": {
+            "description": "Out of credits, or the plan's daily credit limit is used up. The body reports which limit was hit, when it resets, and how to raise it; retry_after_seconds matches the Retry-After header. Returned the same way by every credit-billed endpoint.",
+            "schema": {
+              "$ref": "#/definitions/web.billingRejectionResponseDoc"
+            }
+          },
+          "429": {
+            "description": "Request rate exceeded for the plan. The body reports the plan's per-minute rate and how long to wait; retry_after_seconds matches the Retry-After header. Returned the same way by every credit-billed endpoint.",
+            "schema": {
+              "$ref": "#/definitions/web.billingRejectionResponseDoc"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "All fetch tiers were blocked or failed for the target URL",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Scrape a URL into markdown, HTML, links or metadata",
+        "tags": [
+          "web"
+        ]
+      }
+    },
+    "/web/search": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Search the public web through Brave (its cloaked result links are resolved to their destinations), falling back to DuckDuckGo and then Yahoo when Brave yields no usable links; each hit names its provider. limit (1-50, default 10) is honoured by reading up to 3 result pages; each successful result page read costs 3 credits, and optional page reads (5 credits each) remain scoped to each result host. country and language select the result locale (defaults us and en-us).",
+        "operationId": "web-search",
+        "parameters": [
+          {
+            "description": "Search request",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/retrievalplatform.WebSearchRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/app.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/retrievalplatform.WebSearchResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search the public web",
+        "tags": [
+          "web"
+        ]
+      }
+    },
+    "/web/techstack": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Fetches a public URL and fingerprints the web technologies it is built with — a BuiltWith / Wappalyzer-style detector. Returns a list of detected `technologies`, each with its `categories`, a `confidence` (`high`, `medium`, `low`), an optional `version`, and the `evidence` that matched. Covers JavaScript frameworks and libraries (React, Vue.js, Angular, Svelte, jQuery), web frameworks / static site generators (Next.js, Nuxt.js, Gatsby, Remix, SvelteKit, Astro, Hugo), CMS and website builders (WordPress, Drupal, Joomla, Ghost, Wix, Squarespace, Webflow), e-commerce (Shopify, WooCommerce, Magento, BigCommerce), analytics, ad pixels, and tag managers (Google Analytics, Google Tag Manager, Meta Pixel, LinkedIn, Bing, TikTok/Pinterest/Reddit pixels, Segment, Hotjar, Microsoft Clarity), CDNs, UI frameworks and fonts, payments (Stripe, PayPal, Klarna), live chat, marketing automation, A/B testing, consent management, CAPTCHAs (reCAPTCHA, hCaptcha, Turnstile), video, and search. It also inspects response headers to identify the web server (nginx, Apache, IIS), the CDN / hosting provider (Cloudflare, CloudFront, Fastly, Vercel, Netlify), and the server-side language / framework (PHP, ASP.NET, Ruby on Rails, Django, Laravel, Express). Results are directional, not exhaustive. The `render` fetch strategy is one of `browser` (headless browser that executes JavaScript — the default, so client-injected scripts like analytics, tag managers and pixels are detected), `auto` (HTTP, escalating to a real browser only when blocked or JS-rendered), or `http` (HTTP only, no JavaScript — fastest, but sees only the server HTML); defaults to `browser`. Only public pages are supported; respect each site's terms of use and robots directives. Also returns `unmatched_evidence` (when present) — third-party script/stylesheet host domains and a `<meta generator>` value the detector saw on the page but doesn't yet have a named signature for; useful for spotting a vendor worth requesting coverage for. `is_infrastructure` flags a URL whose host looks like backend CDN/DNS/cloud-vendor infrastructure rather than a real, human-navigable website. `reachable` is false only when the target could not be fetched at all (even after an automatic www./plain-HTTP retry) — `technologies` may still be partially populated from DNS-based signals alone in that case, and `failure_reason` explains what happened.",
+        "operationId": "web-techstack",
+        "parameters": [
+          {
+            "description": "Target URL (and optional render strategy)",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/web.TechStackOption"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/web.techStackResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Invalid or missing URL / render value",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "502": {
+            "description": "Upstream fetch failed",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Target blocked the fetch or could not be retrieved",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Tech stack — detect what a website is built with",
+        "tags": [
+          "web"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "web"
+    }
+  ]
+}
