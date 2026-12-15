@@ -1,0 +1,285 @@
+{
+  "platform": "web",
+  "operationCount": 9,
+  "operationIds": [
+    "web-capabilities",
+    "web-crawl",
+    "web-crawl-cancel",
+    "web-crawl-results",
+    "web-crawl-status",
+    "web-map",
+    "web-scrape",
+    "web-search",
+    "web-techstack"
+  ],
+  "methods": {
+    "capabilities": "web-capabilities",
+    "crawl": "web-crawl",
+    "crawl_status": "web-crawl-status",
+    "crawl_cancel": "web-crawl-cancel",
+    "crawl_results": "web-crawl-results",
+    "map": "web-map",
+    "scrape": "web-scrape",
+    "search": "web-search",
+    "techstack": "web-techstack"
+  },
+  "operations": {
+    "web-capabilities": {
+      "id": "web-capabilities",
+      "method": "GET",
+      "path": "/web/capabilities",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "web-crawl": {
+      "id": "web-crawl",
+      "method": "POST",
+      "path": "/web/crawl",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": "request",
+      "bodyRequired": true,
+      "params": [
+        {
+          "description": "Bounded crawl request",
+          "in": "body",
+          "name": "request",
+          "required": true,
+          "schema": {
+            "$ref": "#/definitions/crawlretrieval.crawlRequestDoc"
+          }
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "web-crawl-status": {
+      "id": "web-crawl-status",
+      "method": "GET",
+      "path": "/web/crawl/{job_id}",
+      "pathParams": [
+        "job_id"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Owned crawl job ID",
+          "in": "path",
+          "maxLength": 128,
+          "name": "job_id",
+          "required": true,
+          "type": "string",
+          "x-example": "job-123"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "web-crawl-cancel": {
+      "id": "web-crawl-cancel",
+      "method": "POST",
+      "path": "/web/crawl/{job_id}/cancel",
+      "pathParams": [
+        "job_id"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Owned crawl job ID",
+          "in": "path",
+          "maxLength": 128,
+          "name": "job_id",
+          "required": true,
+          "type": "string",
+          "x-example": "job-123"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "web-crawl-results": {
+      "id": "web-crawl-results",
+      "method": "GET",
+      "path": "/web/crawl/{job_id}/results",
+      "pathParams": [
+        "job_id"
+      ],
+      "queryParams": [
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Owned crawl job ID",
+          "in": "path",
+          "maxLength": 128,
+          "name": "job_id",
+          "required": true,
+          "type": "string",
+          "x-example": "job-123"
+        },
+        {
+          "description": "Opaque owner-bound cursor",
+          "in": "query",
+          "maxLength": 2048,
+          "name": "cursor",
+          "type": "string"
+        },
+        {
+          "default": 50,
+          "description": "Outcomes per page",
+          "in": "query",
+          "maximum": 100,
+          "minimum": 1,
+          "name": "limit",
+          "type": "integer"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "web-map": {
+      "id": "web-map",
+      "method": "POST",
+      "path": "/web/map",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": "request",
+      "bodyRequired": true,
+      "params": [
+        {
+          "description": "Map request",
+          "in": "body",
+          "name": "request",
+          "required": true,
+          "schema": {
+            "$ref": "#/definitions/retrievalplatform.MapRequest"
+          }
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "web-scrape": {
+      "id": "web-scrape",
+      "method": "POST",
+      "path": "/web/scrape",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": "scrapeOption",
+      "bodyRequired": true,
+      "params": [
+        {
+          "description": "Scrape options",
+          "in": "body",
+          "name": "scrapeOption",
+          "required": true,
+          "schema": {
+            "$ref": "#/definitions/web.ScrapeOption"
+          }
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "web-search": {
+      "id": "web-search",
+      "method": "POST",
+      "path": "/web/search",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": "request",
+      "bodyRequired": true,
+      "params": [
+        {
+          "description": "Search request",
+          "in": "body",
+          "name": "request",
+          "required": true,
+          "schema": {
+            "$ref": "#/definitions/retrievalplatform.WebSearchRequest"
+          }
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "web-techstack": {
+      "id": "web-techstack",
+      "method": "POST",
+      "path": "/web/techstack",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": "request",
+      "bodyRequired": true,
+      "params": [
+        {
+          "description": "Target URL (and optional render strategy)",
+          "in": "body",
+          "name": "request",
+          "required": true,
+          "schema": {
+            "$ref": "#/definitions/web.TechStackOption"
+          }
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "crawlora/web",
+  "description": "PHP client for Crawlora's hosted Web Retrieval API. Access web search, page scraping, URL discovery, crawl jobs and results, and technology detection.",
+  "keywords": [
+    "crawlora",
+    "api-client",
+    "sdk",
+    "web-scraping",
+    "scraping-api",
+    "web",
+    "web-retrieval",
+    "web-api",
+    "web-retrieval-api",
+    "web-scraper",
+    "web-retrieval-scraper",
+    "web-data",
+    "web-retrieval-data",
+    "web-search",
+    "web-page-scraping",
+    "web-url-discovery",
+    "web-crawl-jobs-results",
+    "web-technology-detection"
+  ],
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-curl": "*",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Crawlora\\Web\\": "src/Crawlora/Web/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Crawlora\\Web\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/client_test.php"
+  },
+  "homepage": "https://crawlora.net/?utm_source=packagist&utm_medium=referral&utm_campaign=platform-clients&utm_content=web-php-homepage",
+  "support": {
+    "source": "https://github.com/Crawlora-org/crawlora-web",
+    "docs": "https://github.com/Crawlora-org/crawlora-web/blob/main/php/README.md"
+  }
+}

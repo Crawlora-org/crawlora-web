@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crawlora-web"
+version = "0.1.0"
+description = "Python client for Crawlora's hosted Web Retrieval API. Access web search, page scraping, URL discovery, crawl jobs and results, and technology detection."
+readme = "README.md"
+keywords = ["crawlora", "api-client", "sdk", "web-scraping", "scraping-api", "web", "web-retrieval", "web-api", "web-retrieval-api", "web-scraper", "web-retrieval-scraper", "web-data", "web-retrieval-data", "web-search", "web-page-scraping", "web-url-discovery", "web-crawl-jobs-results", "web-technology-detection"]
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Crawlora" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Typing :: Typed",
+]
+dependencies = ["typing-extensions>=4.7; python_version < '3.11'"]
+
+[project.optional-dependencies]
+async = ["httpx>=0.27"]
+test = ["mypy>=1.11", "pytest>=8"]
+
+[project.urls]
+Homepage = "https://crawlora.net/?utm_source=pypi&utm_medium=referral&utm_campaign=platform-clients&utm_content=web-python-homepage"
+Documentation = "https://crawlora.net/docs?utm_source=pypi&utm_medium=referral&utm_campaign=platform-clients&utm_content=web-python-api-docs"
+Repository = "https://github.com/Crawlora-org/crawlora-web"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["crawlora_web"]
+
+[tool.setuptools.package-data]
+"crawlora_web" = ["py.typed", "*.pyi"]
